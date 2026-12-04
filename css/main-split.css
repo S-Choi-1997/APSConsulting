@@ -6,9 +6,9 @@
    - layout.css: page layouts & components
    - placeholders.css: temporary image fallbacks
    - responsive.css: media queries */
-@import url('./base.css');
-@import url('./header.css');
+@import url('./base.css?v=20261204-entry');
+@import url('./header.css?v=20261204-entry');
 @import url('./footer.css');
-@import url('./layout.css?v=d273c60');
+@import url('./layout.css?v=20261204-entry');
 @import url('./placeholders.css');
-@import url('./responsive.css');
+@import url('./responsive.css?v=20261204-entry');

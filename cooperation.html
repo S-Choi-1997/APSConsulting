@@ -18,12 +18,14 @@
 		<link href="./images/favicon-aps.png" rel="icon" type="image/png"/>
 		<link href="./images/favicon-aps.png" rel="apple-touch-icon"/>
 		<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"/>
-		<link href="./css/main-split.css" rel="stylesheet"/>
+		<link href="./css/main-split.css?v=20261204-entry" rel="stylesheet"/>
+		<link as="fetch" crossorigin="anonymous" href="./header.html" rel="preload"/>
+		<link as="fetch" crossorigin="anonymous" href="./footer.html" rel="preload"/>
 	</head>
 	<body>
 		<div id="wrapper">
 			<!-- 헤더 (header.html에서 로드) -->
-			<div id="header-placeholder">
+			<div id="header-placeholder" class="header-loading">
 			</div>
 			<main id="main-content">
 				<section class="page-header">
@@ -150,7 +152,7 @@
 		</script>
 		<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js">
 		</script>
-		<script src="./main.js">
+		<script src="./main.js?v=20261204-entry">
 		</script>
 	</body>
 </html>

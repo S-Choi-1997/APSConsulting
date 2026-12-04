@@ -140,6 +140,10 @@
         padding: 0 30px;
     }
     /* 헤더 - 태블릿 */
+    #header-placeholder.header-loading {
+        height: 77px;
+    }
+
     #header {
         position: sticky;
         top: 0;
@@ -207,8 +211,14 @@
 
     /* 슬라이더 - 모바일에서 배경 통합 */
     #main-visual {
+        display: grid;
         height: auto;
         min-height: 500px;
+    }
+
+    .visual-slider {
+        height: auto;
+        min-width: 0;
     }
 
     .swiper-slide {
@@ -1589,6 +1599,10 @@
     }
 
     /* 헤더 더 얇게 */
+    #header-placeholder.header-loading {
+        height: 61px;
+    }
+
     #header {
         position: sticky;
         top: 0;
@@ -1647,6 +1661,7 @@
     /* 슬라이더 - 모바일에서 배경 통합 */
     #main-visual {
         min-height: 450px;
+        padding: 0 !important;
     }
 
     .swiper-slide {

@@ -52,13 +52,17 @@
 		<link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet"/>
 		<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"/>
 		<!-- CSS - 메인 스타일 -->
-		<link href="./css/main-split.css?v=d273c60" rel="stylesheet"/>
+		<link href="./css/main-split.css?v=20261204-entry" rel="stylesheet"/>
+		<link as="fetch" crossorigin="anonymous" href="./header.html" rel="preload"/>
+		<link as="fetch" crossorigin="anonymous" href="./footer.html" rel="preload"/>
+		<link as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&amp;family=Noto+Serif+KR:wght@400;500;700;900&amp;display=swap" rel="preload"/>
+		<link as="image" fetchpriority="low" href="./images/main-visual-01.webp" rel="preload" type="image/webp"/>
 	</head>
 	<body>
 		<!-- 메인 래퍼 -->
 		<div id="wrapper">
 			<!-- 헤더 (header.html에서 로드) -->
-			<div id="header-placeholder">
+			<div id="header-placeholder" class="header-loading">
 			</div>
 			<!-- 메인 컨텐츠 -->
 			<main id="main-content">
@@ -472,7 +476,7 @@
 				</button>
 				<div class="popup-content">
 					<div class="popup-image-wrapper">
-						<img src="./images/popup.jpg" alt="공지사항" class="popup-image" id="popupImage">
+						<img data-default-src="./images/popup.jpg" alt="공지사항" class="popup-image" id="popupImage">
 					</div>
 				</div>
 				<div class="popup-footer">
@@ -491,7 +495,7 @@
 		</script>
 		<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js">
 		</script>
-		<script src="./main.js">
+		<script src="./main.js?v=20261204-entry">
 		</script>
 	</body>
 </html>

@@ -19,12 +19,14 @@
 		<link href="./images/favicon-aps.png" rel="apple-touch-icon"/>
 		<link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet"/>
 		<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"/>
-		<link href="./css/main-split.css" rel="stylesheet"/>
+		<link href="./css/main-split.css?v=20261204-entry" rel="stylesheet"/>
+		<link as="fetch" crossorigin="anonymous" href="./header.html" rel="preload"/>
+		<link as="fetch" crossorigin="anonymous" href="./footer.html" rel="preload"/>
 	</head>
 	<body>
 		<div id="wrapper">
 			<!-- 헤더 (header.html에서 로드) -->
-			<div id="header-placeholder">
+			<div id="header-placeholder" class="header-loading">
 			</div>
 			<main id="main-content">
 				<!-- 페이지 헤더 -->
@@ -288,22 +290,16 @@
 		</script>
 		<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js">
 		</script>
-		<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=swbbjut5yp" type="text/javascript">
-		</script>
-		<script src="./main.js">
+		<script src="./main.js?v=20261204-entry">
 		</script>
 		<script>
-			// 네이버 지도 초기화
-			var mapOptions = {
-				center: new naver.maps.LatLng(37.385034, 127.120439),
-				zoom: 17
-			};
-			var map = new naver.maps.Map('map', mapOptions);
-			// 마커 추가
-			var marker = new naver.maps.Marker({
-				position: new naver.maps.LatLng(37.385034, 127.120439),
-				map: map
-			});
+			function initLocationMap() {
+				const position = new naver.maps.LatLng(37.385034, 127.120439);
+				const map = new naver.maps.Map('map', { center: position, zoom: 17 });
+				new naver.maps.Marker({ position, map });
+			}
+		</script>
+		<script async src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=swbbjut5yp" onload="initLocationMap()">
 		</script>
 	</body>
 </html>

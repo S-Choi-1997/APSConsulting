@@ -4,6 +4,11 @@
     display: contents;
 }
 
+#header-placeholder.header-loading {
+    display: block;
+    height: 121px;
+}
+
 #header {
     position: sticky;
     top: 0;

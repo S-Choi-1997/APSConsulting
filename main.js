@@ -38,6 +38,7 @@
 
         // 헤더 로드
         $('#header-placeholder').load('header.html', function(response, status) {
+            this.classList.remove('header-loading');
             if (status === "error") {
                 console.warn('헤더 파일을 찾을 수 없습니다. 기본 헤더를 사용합니다.');
             }
@@ -155,16 +156,20 @@
                 watchSlidesProgress: true,
                 on: {
                     slideChangeTransitionStart: function() {
-                        // 전환 시작 시 다음 슬라이드 애니메이션 리셋
-                        var activeSlide = this.slides[this.activeIndex];
-                        if (activeSlide) {
-                            var bgInner = activeSlide.querySelector('.slide-bg-inner');
-                            if (bgInner) {
-                                bgInner.style.animation = 'none';
-                                bgInner.offsetHeight; // 리플로우 강제
-                                bgInner.style.animation = '';
-                            }
+                        const background = this.slides[this.activeIndex]?.querySelector('.slide-bg-inner');
+                        if (!background) return;
+
+                        const animation = background.getAnimations?.()
+                            .find((candidate) => candidate.animationName === 'slideMove');
+                        if (animation) {
+                            animation.currentTime = 0;
+                            return;
                         }
+
+                        // 애니메이션 객체를 얻을 수 없을 때 기존 방식으로 재시작
+                        background.style.animation = 'none';
+                        background.offsetHeight;
+                        background.style.animation = '';
                     }
                 }
             });
@@ -852,13 +857,15 @@
         }
 
         // 모바일 전화 버튼 표시/숨김
-        $(window).on('scroll', function() {
-            if ($(window).scrollTop() > 300) {
-                $('.mobile-call-btn').fadeIn();
-            } else {
-                $('.mobile-call-btn').fadeOut();
-            }
-        });
+        if ($('.mobile-call-btn').length) {
+            $(window).on('scroll', function() {
+                if ($(window).scrollTop() > 300) {
+                    $('.mobile-call-btn').fadeIn();
+                } else {
+                    $('.mobile-call-btn').fadeOut();
+                }
+            });
+        }
     }
 
     // ============================================
@@ -895,8 +902,10 @@
         });
     }
 
-    $(window).on('scroll', initCounters);
-    initCounters(); // 초기 실행
+    if ($('.counter').length) {
+        $(window).on('scroll', initCounters);
+        initCounters();
+    }
 
     // ============================================
     // 8. 이미지 레이지 로딩
@@ -986,6 +995,14 @@
     }
 
     function loadLanguage(lang) {
+        if (lang === 'zh' && !document.getElementById('chinese-fonts')) {
+            const fonts = document.createElement('link');
+            fonts.id = 'chinese-fonts';
+            fonts.rel = 'stylesheet';
+            fonts.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@400;500;700;900&display=swap';
+            document.head.appendChild(fonts);
+        }
+
         $.getJSON(`./i18n/${lang}.json`)
             .done(function(data) {
                 translations = data;
@@ -1116,7 +1133,7 @@
                 const popupImage = $('#popupImage');
 
                 // 이미지 설정
-                popupImage.attr('src', config.image);
+                popupImage.attr('src', config.image || popupImage.attr('data-default-src'));
 
                 // 링크 설정
                 if (config.link) {
