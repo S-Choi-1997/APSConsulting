@@ -9,6 +9,6 @@
 @import url('./base.css');
 @import url('./header.css');
 @import url('./footer.css');
-@import url('./layout.css');
+@import url('./layout.css?v=d273c60');
 @import url('./placeholders.css');
 @import url('./responsive.css');
