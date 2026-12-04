@@ -12,22 +12,184 @@
     const RECAPTCHA_SITE_KEY = '6LeE3x4sAAAAAAvqktA6CeAWI-YQ1Mw6l_iHd8ks';
     const RECAPTCHA_ACTION = 'contact';
     const MAX_ATTACHMENTS = 5;
+    const SWIPER_BASE = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min';
+    const pageAssets = new Map();
+    let pageMap;
+    let pageImageObserver;
 
     // ============================================
     // 1. 문서 준비
     // ============================================
     $(document).ready(function() {
-        // 헤더/푸터 로드 후 초기화
+        initPage(document.getElementById('main-content'));
+        initAnimations();
+
         loadHeaderFooter(function() {
             initHeader();
-            initSliders();
-            initAnimations();
-            initForms();
-            initScrollEffects();
+            initSharedScrollEffects();
             initI18n();
-            initPopup();
+            initPageNavigation();
         });
     });
+
+    function initPage(main) {
+        initSliders();
+        initForms();
+        initScrollEffects();
+        initLocationMap(main);
+        initPopup();
+        pageImageObserver = initLazyLoad(main);
+
+        if (main.querySelector('.counter')) {
+            $(window).on('scroll.pageContent', initCounters);
+            initCounters();
+        }
+    }
+
+    function disposePage(main) {
+        $(window).off('.pageContent');
+        $(document).off('.pageContent');
+        pageImageObserver?.disconnect();
+        pageMap?.destroy();
+        pageMap = undefined;
+        delete window.loadServiceTerms;
+
+        main.querySelectorAll('.swiper-initialized').forEach((slider) => slider.swiper?.destroy(true, true));
+        if (main.querySelector('#consentModal.active, #successModal.active')) {
+            document.body.style.overflow = '';
+        }
+        $('html, body').stop(true);
+    }
+
+    function initPageNavigation() {
+        if (!window.navigation || !window.NavigateEvent?.prototype.intercept) return;
+
+        const home = new URL('./', location.href);
+        const pagePaths = new Set([home.pathname]);
+        document.querySelectorAll('#header a[href]').forEach((link) => {
+            if (link.origin === home.origin && link.pathname.endsWith('.html')) {
+                pagePaths.add(link.pathname);
+            }
+        });
+        const routeKey = (url) => (url.pathname === home.pathname ? `${home.pathname}index.html` : url.pathname) + url.search;
+        let displayedRoute = routeKey(new URL(location.href));
+        const metadata = 'title, link[rel="canonical"], meta[name="description"], meta[name="keywords"], meta[property^="og:"]';
+        const scriptSelector = 'script[src^="./main.js?"]';
+        const scriptSource = document.querySelector(scriptSelector)?.getAttribute('src');
+
+        window.navigation.addEventListener('navigate', (event) => {
+            const url = new URL(event.destination.url);
+            if (!event.canIntercept || event.navigationType === 'reload' || event.downloadRequest !== null ||
+                url.origin !== home.origin || !pagePaths.has(url.pathname)) return;
+
+            const nextRoute = routeKey(url);
+            if (event.hashChange && nextRoute === displayedRoute) return;
+            const traversing = event.navigationType === 'traverse';
+            if (traversing && !event.destination.sameDocument) return;
+            if (!traversing && !event.sourceElement?.matches('a[href]')) return;
+
+            const scrollToDestination = () => {
+                if (traversing || url.hash) {
+                    event.scroll();
+                } else {
+                    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                }
+            };
+
+            event.intercept({
+                scroll: 'manual',
+                async handler() {
+                    if (nextRoute === displayedRoute) {
+                        scrollToDestination();
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(url, { signal: event.signal });
+                        if (!response.ok || new URL(response.url).origin !== home.origin) throw new Error('페이지 요청 실패');
+
+                        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                        const nextMain = page.querySelector('#main-content');
+                        if (!nextMain) throw new Error('페이지 본문을 찾을 수 없습니다.');
+                        if (page.querySelector(scriptSelector)?.getAttribute('src') !== scriptSource) {
+                            throw new Error('페이지의 스크립트 버전이 변경되었습니다.');
+                        }
+
+                        if (nextMain.querySelector('.visual-slider, .team-slider')) {
+                            await Promise.all([
+                                window.Swiper || loadPageAsset(`${SWIPER_BASE}.js`, 'script'),
+                                loadPageAsset(`${SWIPER_BASE}.css`, 'link')
+                            ]);
+                        }
+                        if (event.signal.aborted) return;
+
+                        const main = document.getElementById('main-content');
+                        disposePage(main);
+                        applyTranslations(nextMain);
+                        main.replaceWith(nextMain);
+                        $(main).remove();
+                        document.head.querySelectorAll(metadata).forEach((element) => element.remove());
+                        document.head.append(...page.head.querySelectorAll(metadata));
+                        applyTranslations(document.head);
+
+                        displayedRoute = nextRoute;
+                        scrollToDestination();
+                        initPage(nextMain);
+                        window.AOS?.refreshHard();
+                    } catch (error) {
+                        if (event.signal.aborted) return;
+                        console.warn('페이지 전환 중 오류가 발생해 새로 불러옵니다.', error);
+                        location.reload();
+                    }
+                }
+            });
+        });
+    }
+
+    function loadPageAsset(url, tagName) {
+        if (!pageAssets.has(url)) {
+            if (tagName === 'link' && document.querySelector(`link[href="${url}"]`)) return Promise.resolve();
+
+            const asset = document.createElement(tagName);
+            if (tagName === 'link') {
+                asset.rel = 'stylesheet';
+                asset.href = url;
+            } else {
+                asset.src = url;
+            }
+            const loading = new Promise((resolve, reject) => {
+                asset.addEventListener('load', resolve, { once: true });
+                asset.addEventListener('error', () => {
+                    pageAssets.delete(url);
+                    asset.remove();
+                    reject(new Error(`파일을 불러올 수 없습니다: ${url}`));
+                }, { once: true });
+            });
+            pageAssets.set(url, loading);
+            document.head.append(asset);
+        }
+        return pageAssets.get(url);
+    }
+
+    function initLocationMap(main) {
+        const element = main.querySelector('#map');
+        if (!element) return;
+
+        const sdk = window.naver?.maps?.Map ? Promise.resolve() :
+            loadPageAsset('https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=swbbjut5yp', 'script');
+        sdk.then(() => {
+            if (!element.isConnected) return;
+            const { LatLng, Map, Marker } = window.naver.maps;
+            const position = new LatLng(37.385034, 127.120439);
+            pageMap = new Map(element, { center: position, zoom: 17 });
+            new Marker({ position, map: pageMap });
+        }).catch((error) => console.warn('지도를 불러오지 못했습니다.', error));
+    }
+
+    function loadRecaptcha() {
+        return window.grecaptcha?.enterprise ? Promise.resolve() :
+            loadPageAsset(`https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`, 'script');
+    }
 
     // ============================================
     // 1-1. 헤더/푸터 로드
@@ -131,6 +293,8 @@
     // 3. 슬라이더 초기화
     // ============================================
     function initSliders() {
+        if (!window.Swiper) return;
+
         // 메인 비주얼 슬라이더
         if ($('#main-visual').length) {
             new Swiper('#main-visual .visual-slider', {
@@ -241,6 +405,8 @@
         if (!$('#contactForm').length) {
             return;
         }
+
+        loadRecaptcha().catch((error) => console.warn('reCAPTCHA를 불러오지 못했습니다.', error));
 
         // 국적 리스트 로드
         function loadNationalityOptions() {
@@ -548,10 +714,11 @@
             return map[v] || 'other';
         }
 
-        function executeRecaptcha() {
+        async function executeRecaptcha() {
+            await loadRecaptcha();
             console.log('=== executeRecaptcha 시작 (Enterprise) ===');
             console.log('grecaptcha:', typeof grecaptcha);
-            console.log('grecaptcha.enterprise:', typeof grecaptcha?.enterprise);
+            console.log('grecaptcha.enterprise:', typeof window.grecaptcha?.enterprise);
             console.log('RECAPTCHA_SITE_KEY:', RECAPTCHA_SITE_KEY);
 
             if (typeof grecaptcha === 'undefined' || typeof grecaptcha.enterprise === 'undefined' || !RECAPTCHA_SITE_KEY) {
@@ -666,14 +833,10 @@
 
             // 2초 후 자동 닫기
             setTimeout(function() {
-                closeSuccessModal();
+                if (!$modal[0].isConnected) return;
+                $modal.removeClass('active');
+                $('body').css('overflow', '');
             }, 2000);
-        }
-
-        function closeSuccessModal() {
-            const $modal = $('#successModal');
-            $modal.removeClass('active');
-            $('body').css('overflow', '');
         }
 
         // 상담 폼 제출
@@ -816,7 +979,7 @@
 
     // 6. 스크롤 효과
     // ============================================
-    function initScrollEffects() {
+    function initSharedScrollEffects() {
         // 맨 위로 버튼
         $('.to-top').on('click', function() {
             $('html, body').animate({
@@ -825,8 +988,8 @@
         });
 
         // 부드러운 스크롤 (앵커 링크)
-        $('a[href^="#"]').on('click', function(e) {
-            const target = $(this.getAttribute('href'));
+        $(document).on('click', 'a[href^="#"]:not([href="#"])', function(e) {
+            const target = $(document.getElementById(this.hash.slice(1)));
             
             if (target.length) {
                 e.preventDefault();
@@ -835,7 +998,9 @@
                 }, 800);
             }
         });
+    }
 
+    function initScrollEffects() {
         // 업무분야 카드 호버 효과 (모바일 제외)
         if ($(window).width() > 768) {
             $('.service-card').on('mouseenter', function() {
@@ -858,7 +1023,7 @@
 
         // 모바일 전화 버튼 표시/숨김
         if ($('.mobile-call-btn').length) {
-            $(window).on('scroll', function() {
+            $(window).on('scroll.pageContent', function() {
                 if ($(window).scrollTop() > 300) {
                     $('.mobile-call-btn').fadeIn();
                 } else {
@@ -902,17 +1067,13 @@
         });
     }
 
-    if ($('.counter').length) {
-        $(window).on('scroll', initCounters);
-        initCounters();
-    }
-
     // ============================================
     // 8. 이미지 레이지 로딩
     // ============================================
-    function initLazyLoad() {
+    function initLazyLoad(main) {
         if ('IntersectionObserver' in window) {
-            const lazyImages = document.querySelectorAll('img[data-src]');
+            const lazyImages = main.querySelectorAll('img[data-src]');
+            if (!lazyImages.length) return;
             const imageObserver = new IntersectionObserver(function(entries) {
                 entries.forEach(function(entry) {
                     if (entry.isIntersecting) {
@@ -927,10 +1088,9 @@
             lazyImages.forEach(function(img) {
                 imageObserver.observe(img);
             });
+            return imageObserver;
         }
     }
-
-    initLazyLoad();
 
     // ============================================
     // 9. 윈도우 리사이즈 핸들링
@@ -1021,14 +1181,14 @@
             });
     }
 
-    function applyTranslations() {
+    function applyTranslations(root = document) {
         // 중첩된 객체에서 값을 가져오는 헬퍼 함수
         function getNestedValue(obj, path) {
             return path.split('.').reduce((acc, part) => acc && acc[part], obj);
         }
 
         // 일반 텍스트 번역 (data-i18n)
-        $('[data-i18n]').each(function() {
+        $(root).find('[data-i18n]').each(function() {
             const key = $(this).data('i18n');
             const value = getNestedValue(translations, key);
 
@@ -1048,7 +1208,7 @@
         });
 
         // HTML 포함 번역 (data-i18n-html)
-        $('[data-i18n-html]').each(function() {
+        $(root).find('[data-i18n-html]').each(function() {
             const key = $(this).data('i18n-html');
             const value = getNestedValue(translations, key);
             if (value) {
@@ -1057,7 +1217,7 @@
         });
 
         // placeholder 속성 번역 (data-i18n-attr="placeholder")
-        $('[data-i18n-attr="placeholder"]').each(function() {
+        $(root).find('[data-i18n-attr="placeholder"]').each(function() {
             const key = $(this).data('i18n-placeholder');
             const value = getNestedValue(translations, key);
             if (value) {
@@ -1094,11 +1254,14 @@
     // ============================================
 
     function initPopup() {
+        const popup = $('#popupOverlay');
+        if (!popup.length) return;
+
         // 설정 파일 로드
         $.getJSON('./popup-config.json')
             .done(function(config) {
                 // 팝업 비활성화 시 종료
-                if (!config.enabled) {
+                if (!config.enabled || !popup[0].isConnected) {
                     return;
                 }
 
@@ -1125,12 +1288,11 @@
                 }
 
                 // 팝업 요소
-                const popup = $('#popupOverlay');
-                const closeBtn = $('#popupClose');
-                const btnClose = $('#popupBtnClose');
-                const noShowCheckbox = $('#popupNoShow');
-                const imageWrapper = $('.popup-image-wrapper');
-                const popupImage = $('#popupImage');
+                const closeBtn = popup.find('#popupClose');
+                const btnClose = popup.find('#popupBtnClose');
+                const noShowCheckbox = popup.find('#popupNoShow');
+                const imageWrapper = popup.find('.popup-image-wrapper');
+                const popupImage = popup.find('#popupImage');
 
                 // 이미지 설정
                 popupImage.attr('src', config.image || popupImage.attr('data-default-src'));
@@ -1173,7 +1335,7 @@
                 });
 
                 // ESC 키
-                $(document).on('keydown', function(e) {
+                $(document).on('keydown.pageContent', function(e) {
                     if (e.key === 'Escape' && popup.hasClass('active')) {
                         closePopup();
                     }

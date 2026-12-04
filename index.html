@@ -461,31 +461,31 @@
 						</div>
 					</div>
 				</section>
+					<!-- 팝업 -->
+					<div class="popup-overlay" id="popupOverlay">
+						<div class="popup-container">
+							<button class="popup-close" id="popupClose" aria-label="닫기">
+								<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M18 6L6 18M6 6l12 12"/>
+								</svg>
+							</button>
+							<div class="popup-content">
+								<div class="popup-image-wrapper">
+									<img data-default-src="./images/popup.jpg" alt="공지사항" class="popup-image" id="popupImage">
+								</div>
+							</div>
+							<div class="popup-footer">
+								<label class="popup-checkbox">
+									<input type="checkbox" id="popupNoShow">
+									<span>오늘 하루 보지 않기</span>
+								</label>
+								<button class="popup-btn-close" id="popupBtnClose">닫기</button>
+							</div>
+						</div>
+					</div>
 			</main>
 			<!-- 푸터 (footer.html에서 로드) -->
 			<div id="footer-placeholder">
-			</div>
-		</div>
-		<!-- 팝업 -->
-		<div class="popup-overlay" id="popupOverlay">
-			<div class="popup-container">
-				<button class="popup-close" id="popupClose" aria-label="닫기">
-					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<path d="M18 6L6 18M6 6l12 12"/>
-					</svg>
-				</button>
-				<div class="popup-content">
-					<div class="popup-image-wrapper">
-						<img data-default-src="./images/popup.jpg" alt="공지사항" class="popup-image" id="popupImage">
-					</div>
-				</div>
-				<div class="popup-footer">
-					<label class="popup-checkbox">
-						<input type="checkbox" id="popupNoShow">
-						<span>오늘 하루 보지 않기</span>
-					</label>
-					<button class="popup-btn-close" id="popupBtnClose">닫기</button>
-				</div>
 			</div>
 		</div>
 		<!-- JavaScript -->
@@ -495,7 +495,7 @@
 		</script>
 		<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js">
 		</script>
-		<script src="./main.js?v=20261204-entry">
+		<script src="./main.js?v=20261204-menu">
 		</script>
 	</body>
 </html>

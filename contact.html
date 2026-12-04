@@ -21,8 +21,6 @@
 		<link href="./css/main-split.css?v=20261204-entry" rel="stylesheet"/>
 		<link as="fetch" crossorigin="anonymous" href="./header.html" rel="preload"/>
 		<link as="fetch" crossorigin="anonymous" href="./footer.html" rel="preload"/>
-		<!-- reCAPTCHA Enterprise -->
-		<script async defer src="https://www.google.com/recaptcha/enterprise.js?render=6LeE3x4sAAAAAAvqktA6CeAWI-YQ1Mw6l_iHd8ks"></script>
 	</head>
 	<body>
 		<div id="wrapper">
@@ -295,55 +293,55 @@
 						</div>
 					</div>
 				</section>
+					<!-- 성공 모달 -->
+					<div class="success-modal" id="successModal">
+						<div class="success-modal-overlay"></div>
+						<div class="success-modal-content">
+							<div class="success-icon">
+								<svg fill="none" height="64" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="64" xmlns="http://www.w3.org/2000/svg">
+									<circle cx="12" cy="12" r="10"></circle>
+									<polyline points="8 12 11 15 16 9"></polyline>
+								</svg>
+							</div>
+							<h3 class="success-title" data-i18n="contact.success.title">상담 신청이 접수되었습니다</h3>
+							<p class="success-desc" data-i18n="contact.success.desc">빠른 시일 내에 연락드리겠습니다</p>
+						</div>
+					</div>
+
+					<!-- 약관/개인정보처리방침 모달 -->
+					<div class="consent-modal" id="consentModal">
+						<div class="consent-modal-overlay"></div>
+						<div class="consent-modal-content">
+							<div class="consent-modal-header">
+								<h3 id="consentModalTitle">문서 제목</h3>
+								<button class="consent-modal-close" id="closeConsentModal">
+									<svg fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+										<line x1="18" x2="6" y1="6" y2="18"></line>
+										<line x1="6" x2="18" y1="6" y2="18"></line>
+									</svg>
+								</button>
+							</div>
+							<div class="consent-modal-body">
+								<pre id="consentModalContent">내용을 불러오는 중입니다...</pre>
+							</div>
+							<div class="consent-modal-footer">
+								<button class="consent-modal-btn-close" id="consentModalBtnClose" data-i18n="contact.modal.close">
+									닫기
+								</button>
+							</div>
+						</div>
+					</div>
 			</main>
 			<!-- 푸터 (footer.html에서 로드) -->
 			<div id="footer-placeholder">
 			</div>
 		</div>
 
-		<!-- 성공 모달 -->
-		<div class="success-modal" id="successModal">
-			<div class="success-modal-overlay"></div>
-			<div class="success-modal-content">
-				<div class="success-icon">
-					<svg fill="none" height="64" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="64" xmlns="http://www.w3.org/2000/svg">
-						<circle cx="12" cy="12" r="10"></circle>
-						<polyline points="8 12 11 15 16 9"></polyline>
-					</svg>
-				</div>
-				<h3 class="success-title" data-i18n="contact.success.title">상담 신청이 접수되었습니다</h3>
-				<p class="success-desc" data-i18n="contact.success.desc">빠른 시일 내에 연락드리겠습니다</p>
-			</div>
-		</div>
-
-		<!-- 약관/개인정보처리방침 모달 -->
-		<div class="consent-modal" id="consentModal">
-			<div class="consent-modal-overlay"></div>
-			<div class="consent-modal-content">
-				<div class="consent-modal-header">
-					<h3 id="consentModalTitle">문서 제목</h3>
-					<button class="consent-modal-close" id="closeConsentModal">
-						<svg fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-							<line x1="18" x2="6" y1="6" y2="18"></line>
-							<line x1="6" x2="18" y1="6" y2="18"></line>
-						</svg>
-					</button>
-				</div>
-				<div class="consent-modal-body">
-					<pre id="consentModalContent">내용을 불러오는 중입니다...</pre>
-				</div>
-				<div class="consent-modal-footer">
-					<button class="consent-modal-btn-close" id="consentModalBtnClose" data-i18n="contact.modal.close">
-						닫기
-					</button>
-				</div>
-			</div>
-		</div>
 		<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js">
 		</script>
 		<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js">
 		</script>
-		<script src="./main.js?v=20261204-entry">
+		<script src="./main.js?v=20261204-menu">
 		</script>
 	</body>
 </html>
